@@ -11,6 +11,15 @@
         <h1 class="game-title">Water Drop</h1>
         <p class="brand-name"><img  class = "brand-image" src="img/water-can-transparent.png" alt="charity: water barnd logo"> charity: water</p>
         <p class="game-tagline">Catch the good drops, avoid the bad ones!</p>
+        <div class="difficulty-panel" aria-label="Difficulty selection">
+            <span class="difficulty-label">Difficulty</span>
+            <div class="difficulty-buttons">
+                <button class="difficulty-btn" data-difficulty="easy" type="button" aria-pressed="false">Easy</button>
+                <button class="difficulty-btn active" data-difficulty="medium" type="button" aria-pressed="true">Medium</button>
+                <button class="difficulty-btn" data-difficulty="hard" type="button" aria-pressed="false">Hard</button>
+            </div>
+        </div>
+
         <div class="score-panel">
             <div class="score">Score: <span id="score">0</span></div>
             <div class="timer">Time: <span id="time">30</span>s</div>
@@ -23,7 +32,29 @@
         <div id="game-container">
         </div>
     </div>
-    
+    <div class="foot">
+      <footer>
+        <div class="footer-column">
+          <div class="footer-header">
+            <h3>Visit Us</h3>
+          </div>
+          <a href="https://www.charitywater.org">our webpage</a>
+          <a href="https://www.charitywater.org/contact">contact us</a>
+        </div>
+        <div class="footer-column">
+          <div class="footer-header">
+            <h3>Get Involved</h3>
+          </div>
+          <a href="https://www.charitywater.org/donate">give</a>
+          <a href="https://www.charitywater.org/donate/the-spring">join the spring</a>
+          <a href="https://www.charitywater.org/fundraise">give to a fundraiser</a>
+          <a href="https://www.charitywater.org/donate/in-honor-of">give in someone's honor</a>
+          
+        </div>
+      </footer>
+    </div>
+
+    <audio id="bubble-sound" src="sounds/bubble.mp3" preload="auto"></audio>
     <script src="script.js"></script>
 </body>
 </html>

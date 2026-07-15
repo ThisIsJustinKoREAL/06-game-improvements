@@ -2,23 +2,80 @@
 let gameRunning = false; // Keeps track of whether game is active or not
 let dropMaker; // Will store our timer that creates drops regularly
 let countdownMaker; // Will store our timer that decrements the countdown
-let timeLeft = parseInt(document.getElementById("time").textContent, 10) || 30;
 let score = document.getElementById("score");
 let timer = document.getElementById("time");
 const winMessages = ["Great job!, You're a watchful water winner!", "Nice water work! Keep it up!", "Congrats! You're the ultimate water drop master!"];
 const loseMessages = ["Not enough drops caught! Try again!", "You missed too many droplets, give it another go!", "Too many drops dropped, don't be downhearted! Try again!"];
 
+const difficultySettings = {
+  easy: { label: "Easy", targetScore: 10, timeLimit: 25, dropInterval: 1400, badDropChance: 0.08 },
+  medium: { label: "Medium", targetScore: 20, timeLimit: 30, dropInterval: 1000, badDropChance: 0.12 },
+  hard: { label: "Hard", targetScore: 30, timeLimit: 40, dropInterval: 700, badDropChance: 0.18 }
+};
+
+let currentDifficulty = "medium";
+let targetScore = difficultySettings[currentDifficulty].targetScore;
+let timeLimit = difficultySettings[currentDifficulty].timeLimit;
+let dropInterval = difficultySettings[currentDifficulty].dropInterval;
+let badDropChance = difficultySettings[currentDifficulty].badDropChance;
+let timeLeft = timeLimit;
+const difficultyButtons = Array.from(document.querySelectorAll(".difficulty-btn"));
+const bubbleSound = document.getElementById("bubble-sound");
+
+function playBubbleSound() {
+  if (!bubbleSound) return;
+
+  try {
+    bubbleSound.currentTime = 0;
+    const playPromise = bubbleSound.play();
+
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        // Ignore autoplay restrictions or browser blocking.
+      });
+    }
+  } catch (error) {
+    console.warn("Audio playback failed:", error);
+  }
+}
+
 // Wait for button click to start or reset the game
 document.getElementById("start-btn").addEventListener("click", startGame);
 document.getElementById("reset-btn").addEventListener("click", resetGame);
+
+difficultyButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    updateDifficulty(button.dataset.difficulty);
+  });
+});
+
+function updateDifficulty(selectedDifficulty) {
+  const setting = difficultySettings[selectedDifficulty];
+  if (!setting) return;
+
+  currentDifficulty = selectedDifficulty;
+  targetScore = setting.targetScore;
+  timeLimit = setting.timeLimit;
+  dropInterval = setting.dropInterval;
+  badDropChance = setting.badDropChance;
+  timeLeft = timeLimit;
+
+  difficultyButtons.forEach((button) => {
+    const isActive = button.dataset.difficulty === selectedDifficulty;
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", isActive ? "true" : "false");
+  });
+
+  resetGame();
+}
 
 function resetGame() {
   clearInterval(dropMaker);
   clearInterval(countdownMaker);
   gameRunning = false;
-  timeLeft = 30;
+  timeLeft = timeLimit;
   score.textContent = "0";
-  timer.textContent = "30";
+  timer.textContent = `${timeLeft}`;
 
   const gameContainer = document.getElementById("game-container");
   gameContainer.querySelectorAll(".water-drop, .bad-drop, .confetti-piece").forEach((drop) => drop.remove());
@@ -29,16 +86,16 @@ function startGame() {
   if (gameRunning) return;
 
   gameRunning = true;
-  timeLeft = 30;
+  timeLeft = timeLimit;
   timer.textContent = timeLeft;
 
   const gameContainer = document.getElementById("game-container");
   gameContainer.querySelectorAll(".water-drop, .bad-drop, .confetti-piece").forEach((drop) => drop.remove());
 
-  // Create new drops every second (1000 milliseconds)
+  // Create new drops according to the current difficulty
   clearInterval(dropMaker);
   clearInterval(countdownMaker);
-  dropMaker = setInterval(createDrop, 1000);
+  dropMaker = setInterval(createDrop, dropInterval);
 
   countdownMaker = setInterval(() => {
     timeLeft -= 1;
@@ -54,7 +111,7 @@ function startGame() {
 function createDrop() {
   // Create a new div element that will be our water drop
   const drop = document.createElement("div");
-  const isBadDrop = Math.random() < 0.10;
+  const isBadDrop = Math.random() < badDropChance;
   drop.className = isBadDrop ? "bad-drop" : "water-drop";
   drop.addEventListener("click", function (event) {
     event.stopPropagation();
@@ -65,6 +122,7 @@ function createDrop() {
       score.textContent = parseInt(score.textContent, 10) + 1;
     }
 
+    playBubbleSound();
     drop.remove();
   });
 
@@ -123,12 +181,14 @@ function stopGame() {
   const gameContainer = document.getElementById("game-container");
   gameContainer.querySelectorAll(".water-drop, .bad-drop").forEach((drop) => drop.remove());
 
-  if (parseInt(score.textContent) >= 20) {
+  if (parseInt(score.textContent, 10) >= targetScore) {
     createConfetti();
     alert(winMessages[Math.floor(Math.random() * winMessages.length)]);
   } else {
     alert(loseMessages[Math.floor(Math.random() * loseMessages.length)]);
   }
   score.textContent = "0";
-  timer.textContent = "30";
+  timer.textContent = `${timeLimit}`;
 }
+
+updateDifficulty(currentDifficulty);
